@@ -1,0 +1,43 @@
+services:
+  tester:
+    build: ./tester
+    container_name: pentest-tester
+    networks:
+      lab_network:
+        ipv4_address: 172.28.0.10
+    cap_add:
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+    command: sleep infinity
+
+  target:
+    build: ./target
+    container_name: pentest-target
+    networks:
+      lab_network:
+        ipv4_address: 172.28.0.20
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  internal:
+    build: ./internal
+    container_name: pentest-internal
+    networks:
+      lab_network:
+        ipv4_address: 172.28.0.30
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  lab_network:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          gateway: 172.28.0.1
